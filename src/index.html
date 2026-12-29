@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>โคจร ระบบสุริยะจำลอง</title>
+<meta name="claude:search" content="Interactive 3D solar system simulator in Thai. Explore the Sun, planets, moons, asteroid belt, comets and Voyager at their real positions for any date, with golden dust, cast shadows, generated music and planet sounds. Tap a body to read facts, cut it open to see inside, compare sizes, switch to true scale, release a pulse of light, or play a narrated light and sound show. Also known as a planetarium, orrery or space explorer.">
+<meta name="theme-color" content="#050407">
+<meta name="description" content="ระบบสุริยะจำลองสามมิติภาษาไทย ดาวอยู่ตรงตำแหน่งจริงตามวันเวลา พร้อมแสง เงา เสียง และคำอธิบาย">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fahkwang:wght@300;400;500&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&display=swap">
+<style>
+/*CSS*/
+</style>
+</head>
+<body class="intro">
+<canvas id="gl" role="img" aria-label="ระบบสุริยะจำลองสามมิติ ลากเพื่อหมุนมุมมอง หนีบนิ้วหรือเลื่อนล้อเพื่อซูม แตะดาวเพื่อดูข้อมูล"></canvas>
+<div id="names" aria-hidden="true"></div>
+<ol id="lg" aria-hidden="true"></ol>
+
+<header id="bar">
+  <button id="home" type="button" aria-label="โคจร กลับไปภาพรวม">โคจร</button>
+  <button id="when" type="button" aria-expanded="false" aria-controls="p-time"><b id="w-date"></b><span id="w-rate"></span></button>
+  <button id="b-snd" class="ic" type="button" aria-pressed="false" aria-label="เปิดหรือปิดเสียง"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="x" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button>
+  <button id="b-tools" class="ic" type="button" aria-expanded="false" aria-controls="p-tools" aria-label="เครื่องมือและการแสดงผล"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.4"/><circle cx="8.5" cy="17" r="2.4"/></svg></button>
+</header>
+
+<section id="intro" aria-labelledby="i-name">
+  <div>
+    <h1 id="i-name">โคจร</h1>
+    <p>ระบบสุริยะจำลองที่ดาวทุกดวงอยู่ตรงตำแหน่งจริงของวันนี้ <span id="i-date"></span></p>
+  </div>
+  <div id="i-act">
+    <div id="i-load" role="progressbar" aria-label="กำลังเตรียมฉาก" aria-valuemin="0" aria-valuemax="100"><i></i><span>กำลังจุดดวงอาทิตย์</span></div>
+    <div id="i-go" hidden>
+      <button id="go" class="pri" type="button">เริ่มสำรวจ</button>
+      <button id="go-show" class="sec" type="button">ชมการแสดง แสง สี เสียง</button>
+      <p>มีเสียงประกอบ ใส่หูฟังแล้วจะได้บรรยากาศเต็ม ๆ</p>
+    </div>
+  </div>
+</section>
+
+<section id="sheet" aria-label="ข้อมูลดาว" hidden>
+  <div id="s-head">
+    <button id="s-grab" type="button" aria-label="ขยายหรือย่อแผงข้อมูล"><i></i></button>
+    <div id="s-t"><h2 id="s-name"></h2><p id="s-kind"></p></div>
+    <button id="s-close" class="ic" type="button" aria-label="ปิดแล้วกลับไปภาพรวม"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div id="s-body" tabindex="-1"></div>
+</section>
+
+<nav id="ruler" aria-label="เลือกดาว เรียงตามเวลาที่แสงเดินทางจากดวงอาทิตย์"><p id="r-cap">เวลาที่แสงใช้เดินทางจากดวงอาทิตย์</p><div id="rail"></div></nav>
+
+<section id="p-time" class="panel" aria-label="ควบคุมเวลา" hidden></section>
+<section id="p-tools" class="panel" aria-label="เครื่องมือ" hidden></section>
+<section id="light" aria-live="off" hidden><p>แสงเดินทางมาแล้ว</p><b id="l-t">0 วินาที</b><p id="l-n"></p><button id="l-x" class="sec" type="button">หยุดแสง</button></section>
+<section id="show" aria-label="การแสดง แสง สี เสียง" hidden>
+  <p id="c-text" aria-live="polite"></p>
+  <div id="c-bar"></div>
+  <div id="c-ctl"><button id="c-prev" class="ic" type="button" aria-label="ฉากก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M17 6 9 12l8 6zM6.5 6v12"/></svg></button><button id="c-play" class="ic" type="button" aria-label="เล่นหรือหยุดชั่วคราว"><svg viewBox="0 0 24 24"><path class="pa" d="M8.5 6v12M15.5 6v12"/><path class="pl" d="m8 5.5 10 6.5-10 6.5z"/></svg></button><button id="c-next" class="ic" type="button" aria-label="ฉากถัดไป"><svg viewBox="0 0 24 24"><path d="m7 6 8 6-8 6zM17.5 6v12"/></svg></button><button id="c-exit" class="sec" type="button">ออกจากการแสดง</button></div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="fail" hidden></div>
+<noscript><p style="position:fixed;inset:auto 24px 40px">หน้านี้ต้องเปิด JavaScript จึงจะแสดงฉากสามมิติได้</p></noscript>
+
+<script type="module">
+let THREE;
+for (const u of ['./lib/three.module.min.js', 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js']) { try { THREE = await import(u); break; } catch { /* ลองแหล่งถัดไป */ } }
+const fail = (h, p) => { const f = document.getElementById('fail'); f.hidden = false; f.innerHTML = `<h2>${h}</h2><p>${p}</p><button class="pri" type="button">ลองใหม่</button>`; f.lastChild.onclick = () => location.reload(); };
+if (!THREE) { fail('โหลดตัววาดสามมิติไม่สำเร็จ', 'ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง'); throw new Error('three.js ไม่โหลด'); }
+if (!document.createElement('canvas').getContext('webgl2')) { fail('เบราว์เซอร์นี้แสดงฉากสามมิติไม่ได้', 'หน้านี้ต้องใช้ WebGL 2 ลองเปิดด้วย Safari, Chrome หรือ Edge รุ่นใหม่ และเปิดการเร่งด้วยฮาร์ดแวร์'); throw new Error('ไม่มี WebGL2'); }
+
+/*JS*/
+</script>
+</body>
+</html>

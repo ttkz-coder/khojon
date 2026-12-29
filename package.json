@@ -1,0 +1,17 @@
+{
+  "name": "khojon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "โคจร ระบบสุริยะจำลองสามมิติภาษาไทย",
+  "type": "module",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "start": "python3 -m http.server 8123 --directory docs",
+    "test": "node tools/test_ephem.mjs"
+  },
+  "devDependencies": {
+    "@johnmorrisdotca/wakusei-planets": "1.5.2",
+    "astronomy-engine": "2.1.19",
+    "d3-celestial": "0.7.35"
+  }
+}
